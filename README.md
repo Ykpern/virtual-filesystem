@@ -8,20 +8,32 @@ A hierarchical filesystem is a useful data-structure exercise because traversal 
 
 The VFS stores a tree of in-memory directories and files and validates path traversal. The independent inventory normalizes POSIX-style paths, rejects parent traversal, verifies that write parents exist and totals bytes recursively under each virtual directory.
 
+### Virtual path and subtree inventory
+
+The independent inventory normalizes virtual absolute paths and rejects unsupported parent traversal before applying directory or write operations.
+
 ```mermaid
 flowchart TD
-    A["Virtual filesystem operations"]
-    B["Replay directory and file actions"]
-    C["Build subtree usage inventory"]
-    D["Virtual file manifest"]
-    A --> B
-    A --> C
-    B --> D
-    C --> D
-    D --> E["CLI or local HTTP response"]
+    START["Initialize root directory"] --> A
+    A["Virtual operation and path"] --> B{"Absolute path without parent traversal?"}
+    B -->|No| X["Count rejected path"]
+    B -->|Yes| C["Normalize POSIX components"]
+    C --> D{"Operation type"}
+    D -->|Mkdir| E{"Parent directory exists?"}
+    D -->|Write| F{"Parent directory exists?"}
+    D -->|Read| G["No inventory mutation"]
+    E -->|No| X
+    E -->|Yes| H["Add directory"]
+    F -->|No| X
+    F -->|Yes| I["Store file content"]
+    H --> J{"More operations?"}
+    I --> J
+    G --> J
+    X --> J
+    J -->|Yes| A
+    J -->|No| K["Sum bytes per directory subtree"]
+    K --> L["Virtual file list and directory usage"]
 ```
-
-The two branches use the same input. `filesystem_index.py` contributes its own findings to the report assembled by `filesystem_replay.py`, so the results can be inspected side by side.
 
 ## Getting started
 
