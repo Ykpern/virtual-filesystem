@@ -1,0 +1,52 @@
+[
+  {
+    "id": "baseline",
+    "scenario": {
+      "operations": [
+        {
+          "type": "mkdir",
+          "path": "/docs"
+        },
+        {
+          "type": "write",
+          "path": "/docs/a",
+          "value": "hello"
+        },
+        {
+          "type": "read",
+          "path": "/docs/a"
+        },
+        {
+          "type": "write",
+          "path": "/../bad",
+          "value": "x"
+        }
+      ]
+    }
+  },
+  {
+    "id": "repeat",
+    "scenario": {
+      "operations": [
+        {
+          "type": "mkdir",
+          "path": "/docs"
+        },
+        {
+          "type": "write",
+          "path": "/docs/a",
+          "value": "hello"
+        },
+        {
+          "type": "read",
+          "path": "/docs/a"
+        },
+        {
+          "type": "write",
+          "path": "/../bad",
+          "value": "x"
+        }
+      ]
+    }
+  }
+]
